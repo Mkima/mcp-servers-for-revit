@@ -9,14 +9,16 @@ namespace RevitMCPCommandSet.Services
     public class GetFixturesByRoomEventHandler : IExternalEventHandler, IWaitableExternalEventHandler
     {
         private long _roomId;
+        private string _fixtureType;
 
         public GetFixturesByRoomResult ResultInfo { get; private set; }
         public bool TaskCompleted { get; private set; }
         private readonly ManualResetEvent _resetEvent = new ManualResetEvent(false);
 
-        public void SetParameters(long roomId)
+        public void SetParameters(long roomId, string fixtureType = "all")
         {
             _roomId = roomId;
+            _fixtureType = fixtureType?.ToLowerInvariant() ?? "all";
             TaskCompleted = false;
             _resetEvent.Reset();
         }
@@ -64,14 +66,32 @@ namespace RevitMCPCommandSet.Services
                 var outline = new Outline(boundingBox.Min, boundingBox.Max);
                 var filter = new BoundingBoxIntersectsFilter(outline);
 
-                var plumbingFixtures = new FilteredElementCollector(doc)
+                var categories = GetCategoriesForFixtureType(_fixtureType);
+                
+                if (categories.Count == 0)
+                {
+                    ResultInfo = new GetFixturesByRoomResult
+                    {
+                        RoomId = _roomId,
+                        RoomName = roomName,
+                        TotalFixtures = 0,
+                        Fixtures = new List<FixtureInfo>(),
+                        Success = false,
+                        Message = $"Invalid fixture_type '{_fixtureType}'. Valid options: all, plumbing, electrical, mechanical"
+                    };
+                    return;
+                }
+
+                var categoryFilter = new ElementMulticategoryFilter(categories);
+
+                var allFixtures = new FilteredElementCollector(doc)
                     .WherePasses(filter)
-                    .OfCategory(BuiltInCategory.OST_PlumbingFixtures)
+                    .WherePasses(categoryFilter)
                     .WhereElementIsNotElementType()
                     .ToElements();
 
                 var fixtures = new List<FixtureInfo>();
-                foreach (var fixture in plumbingFixtures)
+                foreach (var fixture in allFixtures)
                 {
                     var location = fixture.Location;
                     double x = 0, y = 0, z = 0;
@@ -114,7 +134,7 @@ namespace RevitMCPCommandSet.Services
                     TotalFixtures = fixtures.Count,
                     Fixtures = fixtures,
                     Success = true,
-                    Message = $"Found {fixtures.Count} plumbing fixtures in room '{roomName}'"
+                    Message = $"Found {fixtures.Count} {_fixtureType} fixtures in room '{roomName}'"
                 };
             }
             catch (Exception ex)
@@ -135,6 +155,53 @@ namespace RevitMCPCommandSet.Services
         public string GetName()
         {
             return "Get Fixtures By Room";
+        }
+
+        private List<BuiltInCategory> GetCategoriesForFixtureType(string fixtureType)
+        {
+            switch (fixtureType)
+            {
+                case "plumbing":
+                    return new List<BuiltInCategory>
+                    {
+                        BuiltInCategory.OST_PlumbingFixtures,
+                        BuiltInCategory.OST_Sprinklers
+                    };
+                case "electrical":
+                    return new List<BuiltInCategory>
+                    {
+                        BuiltInCategory.OST_ElectricalFixtures,
+                        BuiltInCategory.OST_LightingFixtures,
+                        BuiltInCategory.OST_LightingDevices,
+                        BuiltInCategory.OST_DataDevices,
+                        BuiltInCategory.OST_FireAlarmDevices,
+                        BuiltInCategory.OST_SecurityDevices
+                    };
+                case "mechanical":
+                    return new List<BuiltInCategory>
+                    {
+                        BuiltInCategory.OST_DuctCurves,
+                        BuiltInCategory.OST_MechanicalEquipment
+                    };
+                case "all":
+                default:
+                    return new List<BuiltInCategory>
+                    {
+                        // Plumbing
+                        BuiltInCategory.OST_PlumbingFixtures,
+                        BuiltInCategory.OST_Sprinklers,
+                        // Electrical
+                        BuiltInCategory.OST_ElectricalFixtures,
+                        BuiltInCategory.OST_LightingFixtures,
+                        BuiltInCategory.OST_LightingDevices,
+                        BuiltInCategory.OST_DataDevices,
+                        BuiltInCategory.OST_FireAlarmDevices,
+                        BuiltInCategory.OST_SecurityDevices,
+                        // Mechanical
+                        BuiltInCategory.OST_DuctCurves,
+                        BuiltInCategory.OST_MechanicalEquipment
+                    };
+            }
         }
     }
 }

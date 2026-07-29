@@ -39,7 +39,7 @@ namespace revit_mcp_plugin.Core
 
         private SocketService()
         {
-            _commandRegistry = new RevitCommandRegistry();
+            _commandRegistry = new RevitCommandRegistry(_logger);
             _logger = new Logger();
         }
 

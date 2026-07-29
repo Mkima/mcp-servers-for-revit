@@ -21,13 +21,14 @@ namespace RevitMCPCommandSet.Commands.DataExtraction
             try
             {
                 long roomId = parameters?["room_id"]?.Value<long>() ?? -1;
+                var fixtureType = parameters?["fixture_type"]?.Value<string>() ?? "all";
 
                 if (roomId == -1)
                 {
                     throw new ArgumentException("room_id is required and must be a valid element ID");
                 }
 
-                _handler.SetParameters(roomId);
+                _handler.SetParameters(roomId, fixtureType);
 
                 if (RaiseAndWaitForCompletion(60000))
                 {

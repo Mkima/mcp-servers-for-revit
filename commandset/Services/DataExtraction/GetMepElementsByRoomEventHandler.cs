@@ -79,14 +79,24 @@ namespace RevitMCPCommandSet.Services.DataExtraction
 
                 var mepCategories = new System.Collections.Generic.List<BuiltInCategory>
                 {
+                    // Electrical
                     BuiltInCategory.OST_ElectricalFixtures,
-                    BuiltInCategory.OST_PlumbingFixtures,
-                    BuiltInCategory.OST_DuctCurves,
-                    BuiltInCategory.OST_PipeCurves,
                     BuiltInCategory.OST_ElectricalEquipment,
-                    BuiltInCategory.OST_MechanicalEquipment,
                     BuiltInCategory.OST_LightingFixtures,
-                    BuiltInCategory.OST_LightingDevices
+                    BuiltInCategory.OST_LightingDevices,
+                    BuiltInCategory.OST_DataDevices,
+                    BuiltInCategory.OST_FireAlarmDevices,
+                    BuiltInCategory.OST_SecurityDevices,
+                    // Plumbing
+                    BuiltInCategory.OST_PlumbingFixtures,
+                    BuiltInCategory.OST_PipeCurves,
+                    BuiltInCategory.OST_PipeFitting,
+                    BuiltInCategory.OST_Sprinklers,
+                    // Mechanical
+                    BuiltInCategory.OST_DuctCurves,
+                    BuiltInCategory.OST_DuctFitting,
+                    BuiltInCategory.OST_DuctTerminal,
+                    BuiltInCategory.OST_MechanicalEquipment
                 };
 
                 var categoryFilter = new ElementMulticategoryFilter(mepCategories);

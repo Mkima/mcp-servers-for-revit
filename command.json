@@ -135,7 +135,7 @@
     },
     {
       "commandName": "get_fixtures_by_room",
-      "description": "Get all plumbing fixtures (sinks, toilets, water heaters) associated with a specific room by its ElementId",
+      "description": "Get all fixtures (plumbing, electrical, mechanical) for a specific room. Filter by fixture_type: 'all', 'plumbing', 'electrical', or 'mechanical'",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
@@ -156,6 +156,16 @@
     {
       "commandName": "get_mep_elements_by_room",
       "description": "Contextually scopes data retrieval to a specific space. Queries the spatial geometry of the requested room and isolates MEP (Mechanical, Electrical, Plumbing) elements located strictly inside its 3D boundaries.",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "open_revit_document",
+      "description": "Opens and activates a Revit document from a specified file path",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "list_electrical_connections",
+      "description": "Lists all electrical elements (switches, lamps, outlets, panels) and their circuit connectivity within a room or full project. Returns wiring relationships for compliance review.",
       "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]

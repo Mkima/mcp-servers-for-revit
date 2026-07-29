@@ -5,15 +5,21 @@ import { withRevitConnection } from "../utils/ConnectionManager.js";
 export function registerGetFixturesByRoomTool(server: McpServer) {
   server.tool(
     "get_fixtures_by_room",
-    "Get all plumbing fixtures (e.g., sinks, toilets, water heaters) associated with a specific room in Revit. Returns detailed information about each fixture including location, family, type, and level.",
+    "Get all fixtures (plumbing, electrical, mechanical) associated with a specific room in Revit. Returns detailed information about each fixture including location, family, type, and level.",
     {
       room_id: z
         .number()
         .describe("The ElementId of the Revit room to query for fixtures"),
+      fixture_type: z
+        .enum(["all", "plumbing", "electrical", "mechanical"])
+        .optional()
+        .default("all")
+        .describe("Type of fixtures to return: 'all', 'plumbing', 'electrical', or 'mechanical'"),
     },
     async (args, extra) => {
       const params = {
         room_id: args.room_id,
+        fixture_type: args.fixture_type || "all",
       };
 
       try {

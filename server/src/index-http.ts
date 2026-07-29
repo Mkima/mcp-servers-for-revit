@@ -36,7 +36,7 @@ const server = new McpServer({
   version: "1.0.0",
 });
 
-const app = createMcpExpressApp();
+const app = createMcpExpressApp({ host: '0.0.0.0' });
 const transports: Record<string, StreamableHTTPServerTransport> = {};
 
 app.post("/mcp", async (req: Request, res: Response) => {
@@ -48,16 +48,17 @@ app.post("/mcp", async (req: Request, res: Response) => {
       transport = transports[sessionId];
     }
     else if (!sessionId && req.body?.method === "initialize") {
-      transport = new StreamableHTTPServerTransport({
+      const newTransport = new StreamableHTTPServerTransport({
         sessionIdGenerator: () => crypto.randomUUID(),
+        enableDnsRebindingProtection: false,
         onsessioninitialized: (sid) => {
           console.error(`Session initialized: ${sid}`);
-          transports[sid] = transport;
+          transports[sid] = newTransport;
         }
       });
 
-      await server.connect(transport);
-      await transport.handleRequest(req, res, req.body);
+      await server.connect(newTransport);
+      await newTransport.handleRequest(req, res, req.body);
       return;
     }
     else {

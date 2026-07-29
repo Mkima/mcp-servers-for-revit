@@ -122,11 +122,18 @@ namespace revit_mcp_plugin.Core
                 // 加载程序集
                 // Load assembly.
                 Assembly assembly = Assembly.LoadFrom(assemblyPath);
+                var version = assembly.GetName().Version;
+                _logger.Info("尝试加载命令程序集: {0} v{1}\nAttempting to load command assembly: {0} v{1}", assemblyPath, version);
 
                 // 查找实现 IRevitCommand 接口的类型
                 // Find types that implement the IRevitCommand interface.
-                foreach (Type type in assembly.GetTypes())
+                try 
+{
+    var types = assembly.GetTypes();
+    
+                  foreach (Type type in types)
                 {
+                    _logger.Info(type.ToString());
                     if (typeof(RevitMCPSDK.API.Interfaces.IRevitCommand).IsAssignableFrom(type) &&
                         !type.IsInterface &&
                         !type.IsAbstract)
@@ -151,9 +158,20 @@ namespace revit_mcp_plugin.Core
                                 // 尝试查找接受 UIApplication 的构造函数
                                 // Try searching for constructors that accept UIApplication.
                                 var constructor = type.GetConstructor(new[] { typeof(UIApplication) });
+                                _logger.Info($"[Debug] Attempting to create command: {type.FullName}, constructor exists: {constructor != null}, uiApp is null: {_uiApplication == null}");
                                 if (constructor != null)
                                 {
-                                    command = (IRevitCommand)constructor.Invoke(new object[] { _uiApplication });
+                                    try
+                                    {
+                                        _logger.Info($"[Debug] Invoking constructor for: {type.FullName}");
+                                        command = (IRevitCommand)constructor.Invoke(new object[] { _uiApplication });
+                                        _logger.Info($"[Debug] Successfully created command: {type.FullName}");
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        _logger.Error($"[Debug] Constructor invocation failed for {type.FullName}: {ex.Message}\nStack trace: {ex.StackTrace}");
+                                        throw;
+                                    }
                                 }
                                 else
                                 {
@@ -165,10 +183,12 @@ namespace revit_mcp_plugin.Core
 
                             // 检查命令名称是否与配置匹配
                             // Check whether the command name matches the configuration.
+
+                             _logger.Info("json: {0}\ncommand: {1}", config.CommandName, command.CommandName);
                             if (command.CommandName == config.CommandName)
                             {
                                 _commandRegistry.RegisterCommand(command);
-                                _logger.Info("创建命令实例失败 [{0}]: {1}\nFailed to create command instance [{0}]: {1}",
+                                _logger.Info("创建命令实例失败 [{0}]: {1}\ncreated command instance [{0}]: {1}",
                                     command.CommandName, Path.GetFileName(assemblyPath));
                                 break; // 找到匹配的命令后退出循环 - Exit the loop after finding a matching command.
                             }
@@ -179,6 +199,13 @@ namespace revit_mcp_plugin.Core
                         }
                     }
                 }
+  }
+catch (ReflectionTypeLoadException ex)
+{
+    _logger.Error("Some types failed to load:");
+    foreach (var e in ex.LoaderExceptions)
+        _logger.Error($"  - {e.Message}");
+}
             }
             catch (Exception ex)
             {

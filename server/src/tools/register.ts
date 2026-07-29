@@ -18,7 +18,8 @@ export async function registerTools(server: McpServer) {
       file !== "index.ts" &&
       file !== "index.js" &&
       file !== "register.ts" &&
-      file !== "register.js"
+      file !== "register.js" &&
+      !file.startsWith("say_hello")
   );
 
   // 动态导入并注册每个工具
