@@ -31,11 +31,6 @@ console.error = (...args: unknown[]) => {
 
 const PORT = process.env.MCP_PORT ? parseInt(process.env.MCP_PORT, 10) : 3001;
 
-const server = new McpServer({
-  name: "mcp-server-for-revit",
-  version: "1.0.0",
-});
-
 const app = createMcpExpressApp({ host: '0.0.0.0' });
 const transports: Record<string, StreamableHTTPServerTransport> = {};
 
@@ -48,6 +43,11 @@ app.post("/mcp", async (req: Request, res: Response) => {
       transport = transports[sessionId];
     }
     else if (!sessionId && req.body?.method === "initialize") {
+      const sessionServer = new McpServer({
+        name: "mcp-server-for-revit",
+        version: "1.0.0",
+      });
+      await registerTools(sessionServer);
       const newTransport = new StreamableHTTPServerTransport({
         sessionIdGenerator: () => crypto.randomUUID(),
         enableDnsRebindingProtection: false,
@@ -57,7 +57,13 @@ app.post("/mcp", async (req: Request, res: Response) => {
         }
       });
 
-      await server.connect(newTransport);
+      sessionServer.server.onclose = () => {
+        if (newTransport.sessionId) {
+          delete transports[newTransport.sessionId];
+        }
+      };
+
+      await sessionServer.connect(newTransport);
       await newTransport.handleRequest(req, res, req.body);
       return;
     }
@@ -103,7 +109,6 @@ app.delete("/mcp", async (req: Request, res: Response) => {
 
 async function main() {
   await appendLog(`Starting Revit MCP HTTP server on port ${PORT}`);
-  await registerTools(server);
 
   app.listen(PORT, "0.0.0.0", () => {
     console.error(`Revit MCP HTTP Server listening on 0.0.0.0:${PORT}`);
