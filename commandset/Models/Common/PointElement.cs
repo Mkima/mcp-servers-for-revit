@@ -3,7 +3,7 @@
 namespace RevitMCPCommandSet.Models.Common;
 
 /// <summary>
-///     点状构件
+///     Point element
 /// </summary>
 public class PointElement
 {
@@ -13,55 +13,55 @@ public class PointElement
     }
 
     /// <summary>
-    ///     构件类型
+    ///     Component category
     /// </summary>
     [JsonProperty("category")]
     public string Category { get; set; } = "INVALID";
 
     /// <summary>
-    ///     类型Id
+    ///     Type ID
     /// </summary>
     [JsonProperty("typeId")]
     public int TypeId { get; set; } = -1;
 
     /// <summary>
-    ///     定位点坐标
+    ///     Location point coordinates
     /// </summary>
     [JsonProperty("locationPoint")]
     public JZPoint LocationPoint { get; set; }
 
     /// <summary>
-    ///     宽度
+    ///     Width
     /// </summary>
     [JsonProperty("width")]
     public double Width { get; set; } = -1;
 
     /// <summary>
-    ///     深度
+    ///     Depth
     /// </summary>
     [JsonProperty("depth")]
     public double Depth { get; set; }
 
     /// <summary>
-    ///     高度
+    ///     Height
     /// </summary>
     [JsonProperty("height")]
     public double Height { get; set; }
 
     /// <summary>
-    ///     底部标高
+    ///     Base level
     /// </summary>
     [JsonProperty("baseLevel")]
     public double BaseLevel { get; set; }
 
     /// <summary>
-    ///     底部偏移
+    ///     Base offset
     /// </summary>
     [JsonProperty("baseOffset")]
     public double BaseOffset { get; set; }
 
     /// <summary>
-    ///     参数化属性
+    ///     Parametric properties
     /// </summary>
     [JsonProperty("parameters")]
     public Dictionary<string, double> Parameters { get; set; }

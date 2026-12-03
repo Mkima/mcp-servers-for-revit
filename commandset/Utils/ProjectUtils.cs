@@ -894,29 +894,29 @@ namespace RevitMCPCommandSet.Utils
         }
 
         ///// <summary>
-        ///// 刷新视图并添加延迟
+        ///// Refresh the view and add a delay
         ///// </summary>
         //public static void Refresh(this Document doc, int waitingTime = 0, bool allowOperation = true)
         //{
         //    UIApplication uiApp = new UIApplication(doc.Application);
         //    UIDocument uiDoc = uiApp.ActiveUIDocument;
 
-        //    // 检查文档是否可修改
+        //    // Check whether the document can be modified
         //    if (uiDoc.Document.IsModifiable)
         //    {
-        //        // 更新模型
+        //        // Update the model
         //        uiDoc.Document.Regenerate();
         //    }
-        //    // 更新界面
+        //    // Update the UI
         //    uiDoc.RefreshActiveView();
 
-        //    // 延迟等待
+        //    // Wait for the delay
         //    if (waitingTime != 0)
         //    {
         //        System.Threading.Thread.Sleep(waitingTime);
         //    }
 
-        //    // 允许用户进行非安全操作
+        //    // Allow the user to perform unsafe operations
         //    if (allowOperation)
         //    {
         //        System.Windows.Forms.Application.DoEvents();

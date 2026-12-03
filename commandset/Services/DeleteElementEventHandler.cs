@@ -5,17 +5,17 @@
 //{
 //    public class DeleteElementEventHandler : IExternalEventHandler, IWaitableExternalEventHandler
 //    {
-//        // 执行结果
+//        // Execution result
 //        public bool IsSuccess { get; private set; }
 
-//        // 成功删除的元素数量
+//        // Number of elements successfully deleted
 //        public int DeletedCount { get; private set; }
-//        // 状态同步对象
+//        // State synchronization object
 //        public bool TaskCompleted { get; private set; }
 //        private readonly ManualResetEvent _resetEvent = new ManualResetEvent(false);
-//        // 要删除的元素ID数组
+//        // Array of element IDs to delete
 //        public string[] ElementIds { get; set; }
-//        // 实现IWaitableExternalEventHandler接口
+//        // Implements the IWaitableExternalEventHandler interface
 //        public bool WaitForCompletion(int timeoutMilliseconds = 10000)
 //        {
 //            return _resetEvent.WaitOne(timeoutMilliseconds);
@@ -31,7 +31,7 @@
 //                    IsSuccess = false;
 //                    return;
 //                }
-//                // 创建待删除元素ID集合
+//                // Create the collection of element IDs to delete
 //                List<ElementId> elementIdsToDelete = new List<ElementId>();
 //                List<string> invalidIds = new List<string>();
 //                foreach (var idStr in ElementIds)
@@ -39,7 +39,7 @@
 //                    if (int.TryParse(idStr, out int elementIdValue))
 //                    {
 //                        var elementId = new ElementId(elementIdValue);
-//                        // 检查元素是否存在
+//                        // Check whether the element exists
 //                        if (doc.GetElement(elementId) != null)
 //                        {
 //                            elementIdsToDelete.Add(elementId);
@@ -52,16 +52,16 @@
 //                }
 //                if (invalidIds.Count > 0)
 //                {
-//                    TaskDialog.Show("警告", $"以下ID无效或元素不存在：{string.Join(", ", invalidIds)}");
+//                    TaskDialog.Show("Warning", $"The following IDs are invalid or the elements do not exist: {string.Join(", ", invalidIds)}");
 //                }
-//                // 如果有可删除的元素，则执行删除
+//                // If there are deletable elements, perform the deletion
 //                if (elementIdsToDelete.Count > 0)
 //                {
 //                    using (var transaction = new Transaction(doc, "Delete Elements"))
 //                    {
 //                        transaction.Start();
 
-//                        // 批量删除元素
+//                        // Delete elements in bulk
 //                        ICollection<ElementId> deletedIds = doc.Delete(elementIdsToDelete);
 //                        DeletedCount = deletedIds.Count;
 
@@ -71,13 +71,13 @@
 //                }
 //                else
 //                {
-//                    TaskDialog.Show("错误", "没有有效的元素可以删除");
+//                    TaskDialog.Show("Error", "No valid elements to delete");
 //                    IsSuccess = false;
 //                }
 //            }
 //            catch (Exception ex)
 //            {
-//                TaskDialog.Show("错误", "删除元素失败: " + ex.Message);
+//                TaskDialog.Show("Error", "Failed to delete elements: " + ex.Message);
 //                IsSuccess = false;
 //            }
 //            finally
@@ -88,7 +88,7 @@
 //        }
 //        public string GetName()
 //        {
-//            return "删除元素";
+//            return "Delete Elements";
 //        }
 //    }
 //}
