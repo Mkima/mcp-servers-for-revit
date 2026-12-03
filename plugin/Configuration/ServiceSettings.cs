@@ -19,5 +19,22 @@ namespace revit_mcp_plugin.Configuration
         [JsonProperty("port")]
         public int Port { get; set; } = 8080;
 
+        /// <summary>
+        /// <para>
+        /// Automatically answer/dismiss Revit modal dialogs so they don't block MCP commands.
+        /// </para>
+        /// </summary>
+        [JsonProperty("suppressModalDialogs")]
+        public bool SuppressModalDialogs { get; set; } = true;
+
+        /// <summary>
+        /// <para>
+        /// Automatically resolve transaction failures (delete warnings, roll back on
+        /// unresolvable errors) before they surface as blocking dialogs.
+        /// </para>
+        /// </summary>
+        [JsonProperty("suppressTransactionFailures")]
+        public bool SuppressTransactionFailures { get; set; } = true;
+
     }
 }

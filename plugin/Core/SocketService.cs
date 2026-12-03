@@ -26,6 +26,7 @@ namespace revit_mcp_plugin.Core
         private ICommandRegistry _commandRegistry;
         private ILogger _logger;
         private CommandExecutor _commandExecutor;
+        private DialogSuppressor _dialogSuppressor;
 
         public static SocketService Instance
         {
@@ -75,6 +76,16 @@ namespace revit_mcp_plugin.Core
 
             _port = 8080;
 
+            // Install automatic modal-dialog / transaction-failure handling so blocking
+            // dialogs raised on the Revit UI thread don't hang MCP commands.
+            var settings = configManager.Config?.Settings;
+            bool suppressDialogs = settings?.SuppressModalDialogs ?? true;
+            bool suppressFailures = settings?.SuppressTransactionFailures ?? true;
+            _dialogSuppressor = new DialogSuppressor(
+                _uiApp, _logger, suppressDialogs, suppressFailures);
+            _dialogSuppressor.Subscribe();
+            _logger.Info($"Dialog suppression enabled: dialogs={suppressDialogs}, failures={suppressFailures}");
+
             CommandManager commandManager = new CommandManager(
                 _commandRegistry, _logger, configManager, _uiApp);
             commandManager.LoadCommands();
@@ -111,6 +122,9 @@ namespace revit_mcp_plugin.Core
             try
             {
                 _isRunning = false;
+
+                _dialogSuppressor?.Unsubscribe();
+                _dialogSuppressor = null;
 
                 _listener?.Stop();
                 _listener = null;
