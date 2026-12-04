@@ -1,69 +1,22 @@
-import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { withRevitConnection } from "../utils/ConnectionManager.js";
-
-const transactionModeSchema = z
-  .enum(["auto", "none"])
-  .default("auto")
-  .describe(
-    "How the snippet should interact with Revit transactions. Use 'auto' to wrap the snippet in a transaction, or 'none' when the called code manages its own transactions."
-  );
+import { z } from "zod";
+import { documentArg, revitTool } from "../utils/revitTool.js";
 
 export function registerSendCodeToRevitTool(server: McpServer) {
-  server.tool(
+  revitTool(
+    server,
     "send_code_to_revit",
-    "Send C# code to Revit for execution. The code will be inserted into a template with access to the Revit Document and parameters. Your code should be written to work within the Execute method of the template.",
+    "Run C# 5 as the body of `object Execute(Document document, object[] parameters)`; return a JSON-serializable value. " +
+      "Usings: System, System.Collections.Generic, Autodesk.Revit.DB, Autodesk.Revit.UI. Revit units are feet. " +
+      "Helpers: Revit.Feet, Metres, Point, Json, Box, Id, Get, FindType, FindLevel, SetParameter, GetKey, SetKey, FindByKey.",
     {
-      code: z
-        .string()
-        .describe(
-          "The C# code to execute in Revit. This code will be inserted into the Execute method of a template with access to Document and parameters."
-        ),
-      parameters: z
-        .array(z.string())
-        .optional()
-        .describe(
-          "Optional execution parameters that will be passed to your code"
-        ),
-      transactionMode: transactionModeSchema,
-    },
-    async (args, extra) => {
-      const params = {
-        code: args.code,
-        parameters: args.parameters || [],
-        transactionMode: args.transactionMode,
-      };
-
-      try {
-        const response = await withRevitConnection(async (revitClient) => {
-          return await revitClient.sendCommand("send_code_to_revit", params);
-        });
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: `Code execution successful!\nResult: ${JSON.stringify(
-                response,
-                null,
-                2
-              )}`,
-            },
-          ],
-        };
-      } catch (error) {
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify({
-                success: false,
-                error: `Code execution failed: ${error instanceof Error ? error.message : String(error)}`
-              }, null, 2),
-            },
-          ],
-        };
-      }
+      code: z.string(),
+      parameters: z.array(z.string()).optional(),
+      transactionMode: z
+        .enum(["auto", "none"])
+        .default("auto")
+        .describe("auto: one transaction, rolled back on any error. none: the code manages transactions; commits stay."),
+      ...documentArg,
     }
   );
 }

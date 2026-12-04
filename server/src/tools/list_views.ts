@@ -1,38 +1,11 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { z } from "zod";
+import { revitTool } from "../utils/revitTool.js";
+import { listArgs } from "../utils/listArgs.js";
 
 export function registerListViewsTool(server: McpServer) {
-  server.tool(
-    "list_views",
-    "List all non-template views in the active Revit document, including which one is currently active.",
-    {},
-    async () => {
-      try {
-        const response = await withRevitConnection(async (revitClient) => {
-          return await revitClient.sendCommand("list_views", {});
-        });
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(response, null, 2),
-            },
-          ],
-        };
-      } catch (error) {
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify({
-                success: false,
-                error: `list views failed: ${error instanceof Error ? error.message : String(error)}`
-              }, null, 2),
-            },
-          ],
-        };
-      }
-    }
-  );
+  revitTool(server, "list_views", "List views (not templates) and the current view id.", {
+    view_type: z.string().optional().describe("e.g. FloorPlan, Section, Schedule, DrawingSheet"),
+    ...listArgs,
+  });
 }

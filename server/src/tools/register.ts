@@ -20,7 +20,9 @@ export async function registerTools(server: McpServer) {
       file !== "register.ts" &&
       file !== "register.js" &&
       !file.startsWith("say_hello")
-  );
+  )
+    // A fixed order keeps the tool list identical between sessions, so clients can cache it.
+    .sort();
 
   // Dynamically import and register each tool
   for (const file of toolFiles) {

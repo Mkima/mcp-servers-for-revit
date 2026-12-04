@@ -173,6 +173,7 @@ namespace revit_mcp_plugin.Core
             try
             {
                 byte[] buffer = new byte[8192];
+                var received = new MemoryStream();
 
                 while (_isRunning && tcpClient.Connected)
                 {
@@ -195,7 +196,12 @@ namespace revit_mcp_plugin.Core
                         break;
                     }
 
-                    string message = Encoding.UTF8.GetString(buffer, 0, bytesRead);
+                    // A request can span several reads: wait until the JSON is complete.
+                    received.Write(buffer, 0, bytesRead);
+                    string message = Encoding.UTF8.GetString(received.ToArray());
+                    if (!IsCompleteJson(message)) continue;
+                    received.SetLength(0);
+
                     System.Diagnostics.Trace.WriteLine($"Received message: {message}");
 
                     string response = ProcessJsonRPCRequest(message);
@@ -212,6 +218,20 @@ namespace revit_mcp_plugin.Core
             finally
             {
                 tcpClient.Close();
+            }
+        }
+
+        private static bool IsCompleteJson(string text)
+        {
+            if (!text.TrimEnd().EndsWith("}")) return false;
+            try
+            {
+                JToken.Parse(text);
+                return true;
+            }
+            catch (JsonException)
+            {
+                return false;
             }
         }
 

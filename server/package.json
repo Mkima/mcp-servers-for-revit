@@ -8,7 +8,7 @@
         "mcp-server-for-revit": "./build/index.js"
     },
     "engines": {
-        "node": ">=20.0.0"
+        "node": ">=20.16.0"
     },
     "scripts": {
         "clean": "rimraf build",
@@ -45,8 +45,10 @@
     "homepage": "https://github.com/mcp-servers-for-revit/mcp-servers-for-revit#readme",
     "dependencies": {
         "@modelcontextprotocol/sdk": "^1.7.0",
+        "@napi-rs/canvas": "^0.1.100",
         "better-sqlite3": "^12.8.0",
         "express": "^5.2.1",
+        "pdfjs-dist": "~5.4.624",
         "ws": "^8.18.1",
         "zod": "^3.24.2"
     },

@@ -167,6 +167,66 @@
       "commandName": "list_electrical_connections",
       "description": "Lists all electrical elements (switches, lamps, outlets, panels) and their circuit connectivity within a room or full project. Returns wiring relationships for compliance review.",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "set_parameters_batch",
+      "description": "Set parameters on many elements",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "query_elements",
+      "description": "Find elements with filters and compact fields",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "place_instances_batch",
+      "description": "Place or update family instances by key",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "save_document",
+      "description": "Save the document or a dated checkpoint copy",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_electrical_context",
+      "description": "Per-room context for electrical layout",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "apply_electrical_layout",
+      "description": "Create or update electrical devices, links and circuits by key",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "validate_electrical_layout",
+      "description": "Check the electrical layout; violations only",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "load_family",
+      "description": "Load an .rfa, or list loaded electrical types",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "apply_building_layout",
+      "description": "Add, update or delete building elements by key",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "sample_heights",
+      "description": "Top element and elevation under points or a grid",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "find_placeholders",
+      "description": "List DirectShapes and in-place families",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "export_view_image",
+      "description": "Export a view to a temporary PNG",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

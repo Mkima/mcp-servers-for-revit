@@ -16,6 +16,9 @@ export class RevitClientConnection {
   }
 
   private setupSocketListeners(): void {
+    // Decode across chunks so multi-byte characters are not split.
+    this.socket.setEncoding("utf8");
+
     this.socket.on("connect", () => {
       this.isConnected = true;
     });
